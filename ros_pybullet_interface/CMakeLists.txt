@@ -1,50 +1,48 @@
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 3.5)
 project(ros_pybullet_interface)
 
-find_package(catkin REQUIRED COMPONENTS
-  rospy
-  sensor_msgs
-  geometry_msgs
-  cob_srvs
-  message_generation
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+find_package(rclpy REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(cob_srvs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+
+set(msg_files
+  "msg/ResetDebugVisualizerCamera.msg"
+  "msg/JointInfo.msg"
+  "msg/CalculateInverseKinematicsProblem.msg"
+  "msg/PybulletObject.msg"
+  "msg/KeyboardEvent.msg"
+  "msg/MouseEvent.msg"
 )
 
-catkin_python_setup()
-
-add_message_files(
-  FILES
-  ResetDebugVisualizerCamera.msg
-  JointInfo.msg
-  CalculateInverseKinematicsProblem.msg
-  PybulletObject.msg
-  KeyboardEvent.msg
-  MouseEvent.msg
+set(srv_files
+  "srv/RobotInfo.srv"
+  "srv/ResetJointState.srv"
+  "srv/ResetEffState.srv"
+  "srv/CalculateInverseKinematics.srv"
+  "srv/GetDebugVisualizerCamera.srv"
+  "srv/AddPybulletObject.srv"
 )
 
-add_service_files(
-  FILES
-  RobotInfo.srv
-  ResetJointState.srv
-  ResetEffState.srv
-  CalculateInverseKinematics.srv
-  GetDebugVisualizerCamera.srv
-  AddPybulletObject.srv
+rosidl_generate_interfaces(${PROJECT_NAME}
+  ${msg_files}
+  ${srv_files}
+  DEPENDENCIES std_msgs geometry_msgs sensor_msgs
 )
 
-generate_messages(
-  DEPENDENCIES
-  std_msgs
-  geometry_msgs
-  sensor_msgs
-)
+ament_python_install_package(rpbi)
 
-catkin_package()
-
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-)
-
-catkin_install_python(PROGRAMS
+install(PROGRAMS
   scripts/ros_pybullet_interface_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  DESTINATION lib/${PROJECT_NAME}
 )
+
+ament_export_dependencies(rosidl_default_runtime)
+
+ament_package()

@@ -15,10 +15,10 @@ from rpbi.pybullet_soft_body import PybulletSoftBodyObject
 from rpbi.pybullet_urdf import PybulletURDF
 
 from ros_pybullet_interface.msg import PybulletObject
-from ros_pybullet_interface.srv import AddPybulletObject, AddPybulletObjectResponse
+from ros_pybullet_interface.srv import AddPybulletObject
 
 from custom_ros_tools.config import load_config, load_configs
-from cob_srvs.srv import SetString, SetStringResponse
+from cob_srvs.srv import SetString
 
 class PybulletObjects(dict):
 
@@ -36,7 +36,6 @@ class PybulletObjects(dict):
         if name in self:
             raise KeyError(f'{name} already exists, pybullet objects must be given unique names!')
         super().__setitem__(name, obj)
-        # self.node.loginfo(f'added pybullet object "{name}"')
 
     def __delitem__(self, name):
         self[name].destroy()
@@ -122,7 +121,7 @@ class Node(RosNode):
 
         raise ValueError("did not recognize options type!")
 
-    def service_add_pybullet_object(self, req):
+    def service_add_pybullet_object(self, req, resp):
 
         success = True
         message = 'added pybullet object'
@@ -142,9 +141,13 @@ class Node(RosNode):
             object_type = PybulletURDF
         else:
             success = False
-            message = f"did not recognize object type, given '{req.pybullet_object.object_type}', expected either 0, 1, 2, 3. See PybulletObject.msg"
+            message = (
+                f"did not recognize object type, given '{req.pybullet_object.object_type}', expected either 0, 1, 2, 3. See PybulletObject.msg"
+            )
             self.logerr(message)
-            return AddPybulletObjectResponse(success=success, message=message)
+            resp.success = success
+            resp.message = message
+            return resp
 
         # Add using filename (if given)
         if req.pybullet_object.filename:
@@ -155,7 +158,9 @@ class Node(RosNode):
                 message = str(err)
                 self.print_exc()
                 self.logerr(message)
-            return AddPybulletObjectResponse(success=success, message=message)
+            resp.success = success
+            resp.message = message
+            return resp
 
         # Add using config string
         if req.pybullet_object.config:
@@ -166,14 +171,17 @@ class Node(RosNode):
                 message = str(err)
                 self.print_exc()
                 self.logerr(message)
-            return AddPybulletObjectResponse(success=success, message=message)
+            resp.success = success
+            resp.message = message
+            return resp
 
         success = False
         message = 'failed to add pybullet object, neither filename of config was given in request!'
-        return AddPybulletObjectResponse(success=success, message=message)
+        resp.success = success
+        resp.message = message
+        return resp
 
-
-    def service_remove_pybullet_object(self, req):
+    def service_remove_pybullet_object(self, req, resp):
 
         success = True
         message = 'removed pybullet object'
@@ -197,7 +205,9 @@ class Node(RosNode):
         else:
             self.logerr(message)
 
-        return SetStringResponse(message=message, success=success)
+        resp.message = message
+        resp.success = success
+        return resp
 
     def close(self):
 
