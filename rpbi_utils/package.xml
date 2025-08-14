@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<?xml-model
-  href="http://download.ros.org/schema/package_format3.xsd"
-  schematypens="http://www.w3.org/2001/XMLSchema"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>rpbi_utils</name>
   <version>2.0.0</version>
@@ -13,12 +11,16 @@
   <author>Theodoros Stouraitis</author>
   <author>Lei Yan</author>
   <author>Joao Moura</author>
-  <buildtool_depend>catkin</buildtool_depend>
-  <depend>rospy</depend>
-  <depend>tf2</depend>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <depend>rclpy</depend>
   <depend>tf2_ros</depend>
-  <depend>python-numpy</depend>
-  <depend>python3-scipy</depend>
   <depend>geometry_msgs</depend>
   <depend>std_msgs</depend>
+  <depend>python3-numpy</depend>
+  <depend>python3-scipy</depend>
+
+  <exec_depend>rclpy</exec_depend>
 </package>
